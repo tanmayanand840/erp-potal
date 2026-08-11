@@ -23,6 +23,10 @@ services:
       JWT_SECRET: ${JWT_SECRET:-change-this-in-production}
       PORT: ${PORT:-4000}
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost,http://127.0.0.1}
+    # Backend is intentionally NOT published to the host — nginx proxies to it internally.
+    # Expose only within the Docker network so nginx can reach backend:${PORT}.
+    expose:
+      - "${PORT:-4000}"
     depends_on:
       db:
         condition: service_healthy
@@ -31,11 +35,15 @@ services:
     build:
       context: ./frontend
       args:
+        # VITE_API_URL is /api (relative) so nginx proxies internally — no full URL needed.
         VITE_API_URL: /api
+    environment:
+      # Tells nginx which port to proxy to — must match backend PORT above.
+      BACKEND_PORT: ${PORT:-4000}
     depends_on:
       - backend
     ports:
-      - "80:80"
+      - "${HOST_PORT:-80}:80"
 
 volumes:
   erp_data:
