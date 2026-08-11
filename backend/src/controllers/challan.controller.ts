@@ -3,6 +3,7 @@ import { prisma } from '../config/prisma.js';
 import { AppError, ok } from '../utils/http.js';
 import { challanSchema, id } from '../validators/index.js';
 import { cancelChallan, confirmChallan, createChallan } from '../services/challan.service.js';
+import { streamInvoicePdf } from '../services/invoice.service.js';
 export async function listChallans(req: Request, res: Response) {
   const page = Math.max(1, Number(req.query.page) || 1),
     limit = Math.min(100, Math.max(1, Number(req.query.limit) || 20));
@@ -33,4 +34,8 @@ export async function confirm(req: Request, res: Response) {
 }
 export async function cancel(req: Request, res: Response) {
   return ok(res, await cancelChallan(id.parse(req.params.id)));
+}
+
+export async function getInvoice(req: Request, res: Response): Promise<void> {
+  await streamInvoicePdf(id.parse(req.params.id), res);
 }

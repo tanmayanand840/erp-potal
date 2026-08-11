@@ -39,6 +39,7 @@ router
   .get(challans.listChallans)
   .post(allow(Role.ADMIN, Role.SALES, Role.ACCOUNTS), challans.create);
 router.get('/challans/:id', challans.getChallan);
+router.get('/challans/:id/invoice', challans.getInvoice);
 router.put('/challans/:id/confirm', allow(Role.ADMIN, Role.SALES, Role.ACCOUNTS), challans.confirm);
 router.put('/challans/:id/cancel', allow(Role.ADMIN, Role.SALES, Role.ACCOUNTS), challans.cancel);
 router.get('/users', allow(Role.ADMIN), listUsers);
